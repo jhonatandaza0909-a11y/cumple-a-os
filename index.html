@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarjeta de Cumpleaños - Versión Final UTS</title>
+    <style>
+        :root {
+            /* === PALETA DE COLORES INTENSA: Fondo más Rosa === */
+            --bg-rosa: #ffb3c1; /* Rosa pastel más intenso */
+            
+            /* Sobre - Colores Diferenciados */
+            --sobre-ext: #ff6b8e; /* Rosa Fuerte */
+            --sobre-int: #ff9fb1; /* Rosa Suave Interior */
+            --solapa-front: #ff8ca6; /* Tono intermedio para el frente */
+            
+            /* Carta - Alto Contraste */
+            --carta-blanca: #ffffff;  /* Blanco puro */
+            --rojo-corazon: #e74c3c; /* Rojo intenso */
+            --texto: #4a1d33;        /* Oscuro para legibilidad */
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            /* === Fondo con gradiente más Rosa === */
+            background: linear-gradient(-45deg, var(--bg-rosa), #ffcad4, #fccbda, #ffeef2);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* === 1. LLUVIA DE CORAZONES DE FONDO CONSTANTE === */
+        .background-hearts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0; /* Al fondo de todo */
+            pointer-events: none; /* No interfieren con los clics */
+        }
+
+        .bg-heart {
+            position: absolute;
+            color: rgba(231, 76, 60, 0.2); /* Rojo muy transparente */
+            font-size: 20px;
+            animation: bgFall linear infinite;
+        }
+
+        @keyframes bgFall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% {
+                transform: translateY(110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* === 2. CONTENEDOR PRINCIPAL DEL SOBRE === */
+        .main-container {
+            position: relative;
+            z-index: 5; /* Por encima de la lluvia de fondo */
+            animation: float 3.5s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* === EL SOBRE (Estructura Grande y Hermética) === */
+        .envelope-wrapper {
+            position: relative;
+            width: 400px;
+            height: 280px;
+            cursor: pointer;
+        }
+
+        /* Cuerpo del sobre (Fondo) */
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: var(--sobre-ext);
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            overflow: hidden; 
+            z-index: 1; 
+        }
+
+        /* === EL CORAZÓN CENTRAL DEL SOBRE (SIEMPRE VISIBLE ARRIBA) === */
+        .envelope-heart {
+            position: absolute;
+            top: 60%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 55px;
+            color: var(--rojo-corazon);
+            z-index: 10; /* Prioridad máxima sobre las solapas */
+            pointer-events: none;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+            transition: opacity 0.5s ease;
+        }
+
+        /* Tapa Superior */
+        .flap {
+            position: absolute;
+            top: 0; left: 0;
+            width: 0; height: 0;
+            border-top: 170px solid var(--sobre-ext);
+            border-left: 200px solid transparent;
+            border-right: 200px solid transparent;
+            transform-origin: top;
+            transition: transform 0.7s ease-in-out;
+            z-index: 6; 
+        }
+
+        /* Solapa Frontal (Oculta la carta) */
+        .front-flap {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 0; height: 0;
+            border-bottom: 150px solid var(--solapa-front);
+            border-left: 200px solid transparent;
+            border-right: 200px solid transparent;
+            z-index: 4;
+            border-radius: 0 0 10px 10px;
+        }
+        
+        .envelope::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: var(--sobre-int);
+            z-index: 1;
+        }
+
+        /* === LA CARTA (Grande y Legible) === */
+        .card {
+            position: absolute;
+            bottom: 0; 
+            left: 25px;
+            width: 350px;
+            height: 380px; /* Tamaño grande para el texto y emojis */
+            background: var(--carta-blanca);
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 1.5s ease-in-out, opacity 0.5s ease, z-index 0.1s ease; 
+            z-index: 2; 
+            padding: 25px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+        }
+
+        .card-content {
+            text-align: center;
+            color: var(--texto);
+            width: 100%;
+        }
+
+        .card h2 {
+            margin: 0 0 10px 0;
+            font-size: 15px; /* Ajustado ligeramente por la nueva altura */
+            color: var(--sobre-ext);
+            text-transform: uppercase;
+        }
+
+        .card p {
+            margin: 4px 0;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .coqueta {
+            font-size: 15px;
+            font-style: italic;
+            color: var(--rojo-corazon);
+            font-weight: bold;
+        }
+
+        /* Corazón Palpitante en la carta */
+        .heart-beating {
+            font-size: 30px;
+            color: var(--rojo-corazon);
+            margin: 5px 0;
+            animation: heartbeat 1.8s ease-in-out infinite; 
+            transform-origin: center;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            30% { transform: scale(1.2); }
+        }
+
+        /* === ESTADOS DE APERTURA (OPEN) === */
+        .open .flap {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        .open .card {
+            /* === AJUSTE SOLICITADO: -200px para que se vea perfecta en celular === */
+            transform: translateY(-70px) rotate(-1deg);
+            z-index: 20; /* Delante del corazón central */
+            opacity: 1;
+        }
+
+        .open .envelope-heart {
+            opacity: 0.3; /* Se desvanece suavemente */
+        }
+
+        /* === 3. LLUVIA DE CORAZONES AL CLIC (Pequeños) === */
+        .heart-rain {
+            position: fixed;
+            top: -20px;
+            font-size: 15px;
+            color: var(--rojo-corazon);
+            pointer-events: none;
+            z-index: 100;
+            animation: clickFall linear forwards;
+        }
+
+        @keyframes clickFall {
+            to {
+                transform: translateY(110vh) rotate(360deg);
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="background-hearts" id="bgHearts"></div>
+
+    <div class="main-container">
+        <div class="envelope-wrapper" id="envelope">
+            <div class="flap"></div>
+            <div class="envelope"></div>
+            
+            <div class="envelope-heart">❤️</div>
+            
+            <div class="front-flap"></div>
+            
+            <div class="card">
+                <div class="card-content">
+                    <h2>Amiga...🌸</h2>
+                    
+                    <p>Hoy celebró tu vida, tu amistad y tu cariño. Le pido a Dios te bendiga con toda la felicidad del mundo, que te guíe siempre y que todos tus sueños se hagan realidad y que día a día te pasen solo cosas hermosas..</p>
+                    
+                    <div class="heart-beating">❤️</div>
+                    
+                    <p>Algunas personas llegan a nuestras vidas y lo cambian todo...</p>
+                    <p class="coqueta">¡ Y tu eres una de ellas!</p>
+                    <p><b>feliz cumpleaños amiga y compañera de todos los días.... 🥹💖</b></p>
+                    
+                    <p style="font-size: 18px; margin-top: 8px;">🥳🎁🎉🎂🎊👯‍♀️💖</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const envelope = document.getElementById('envelope');
+        const bgHeartsContainer = document.getElementById('bgHearts');
+
+        // 1. Lluvia de corazones de fondo constante (Se inicia sola)
+        function crearLluviaFondo() {
+            for(let i = 0; i < 20; i++) { // Número de corazones simultáneos
+                setTimeout(() => {
+                    generarCorazonFondo();
+                }, i * 400); // Retraso para que no salgan todos a la vez
+            }
+        }
+
+        function generarCorazonFondo() {
+            const heart = document.createElement('div');
+            heart.className = 'bg-heart';
+            heart.innerHTML = '❤️';
+            
+            // Posición horizontal aleatoria
+            heart.style.left = Math.random() * 100 + 'vw';
+            
+            // Duración de caída aleatoria (más lenta para el fondo)
+            const duration = Math.random() * 5 + 10; // Entre 10s y 15s
+            heart.style.animationDuration = duration + 's';
+            
+            // Tamaño aleatorio para profundidad
+            heart.style.fontSize = (Math.random() * 15 + 10) + 'px';
+
+            bgHeartsContainer.appendChild(heart);
+            
+            // Cuando termina la animación, se elimina y se genera uno nuevo
+            // para que la lluvia sea infinita.
+            setTimeout(() => {
+                heart.remove();
+                generarCorazonFondo(); 
+            }, duration * 1000);
+        }
+
+        crearLluviaFondo(); // Iniciar la lluvia de fondo
+
+
+        // 2. Lluvia de corazones al hacer CLIC
+        envelope.addEventListener('click', () => {
+            const isOpen = envelope.classList.toggle('open');
+            if(isOpen) {
+                lanzarLluviaClic();
+            }
+        });
+
+        function lanzarLluviaClic() {
+            for(let i = 0; i < 35; i++) { // Número de corazones
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart-rain';
+                    heart.innerHTML = '❤️';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    const duration = Math.random() * 2 + 2; // Duración caída
+                    heart.style.animation = `clickFall ${duration}s linear forwards`;
+                    heart.style.fontSize = (Math.random() * 10 + 10) + 'px'; // Tamaño variado
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), duration * 1000);
+                }, i * 100); 
+            }
+        }
+    </script>
+</body>
+</html>
